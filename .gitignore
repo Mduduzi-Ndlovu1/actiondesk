@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+data/*.db
+data/live-desk/
+e2e/artifacts/
+evals/e2e-*.tmp
+.DS_Store
