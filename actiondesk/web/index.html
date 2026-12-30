@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ACTION DESK — The Night Desk</title>
+  <meta name="description" content="ActionDesk — the Night Desk: a tool-using agent with clerk-stamped approvals, ink-ribbon budgets and a hash-chained ledger.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23efe3c8'/%3E%3Crect x='6' y='6' width='52' height='52' fill='none' stroke='%23c22b17' stroke-width='5'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' font-weight='900' text-anchor='middle' fill='%2316120f'%3EA%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/night-desk.css">
+</head>
+<body>
+  <a class="skip-link" href="#desk">Skip to the desk</a>
+
+  <header id="masthead" class="masthead">
+    <div class="masthead-rule">
+      <span class="edition">Late Edition · Vol. I</span>
+      <span class="dateline" id="dateline">—</span>
+      <span class="engine-badge" id="engineBadge">warming the press…</span>
+    </div>
+    <h1 class="nameplate"><span class="nameplate-action">Action</span><span class="nameplate-desk">Desk</span></h1>
+    <p class="slogan">Nothing hits the street without a stamp.</p>
+    <p class="masthead-sub">Slips arrive on the wire &middot; the desk reads, checks the morgue and drafts orders &middot;
+      write actions wait in the holding tray for a clerk&rsquo;s stamp</p>
+  </header>
+
+  <main class="broadsheet">
+    <!-- ============================== THE WIRE ============================== -->
+    <aside class="column wire" aria-label="The wire — incoming slips">
+      <div class="col-head">
+        <h2>The Wire</h2>
+        <span class="col-sub" id="wireCount">loading…</span>
+      </div>
+      <div id="wireList" class="wire-list" aria-live="polite"></div>
+
+      <section class="filing" aria-label="File a new slip">
+        <h3 class="filing-head">File a slip</h3>
+        <form id="slipForm" autocomplete="off">
+          <label for="slipSlug">Slug <span class="hint">(optional)</span></label>
+          <input id="slipSlug" name="slug" type="text" maxlength="80" placeholder="e.g. Where is ORD-1042?">
+
+          <label for="slipBody">Slip text</label>
+          <textarea id="slipBody" name="body" rows="4" maxlength="2000" required placeholder="Type the customer&rsquo;s message on the slip…"></textarea>
+
+          <label for="slipRibbon">Ink ribbon</label>
+          <select id="slipRibbon" name="ribbon">
+            <option value="standard" selected>Standard roll — 8,000 tokens</option>
+            <option value="short">Short stub — 30 tokens (budget stop)</option>
+            <option value="long">Long reel — 20,000 tokens</option>
+          </select>
+
+          <button type="submit" id="sendSlip" class="btn btn-ink">Send to the desk ▸</button>
+          <p id="formNote" class="form-note" role="alert" hidden></p>
+        </form>
+      </section>
+    </aside>
+
+    <!-- ============================== THE DESK ============================== -->
+    <section class="column desk" id="desk" aria-label="The desk — galley proof">
+      <div class="col-head">
+        <h2>The Desk</h2>
+        <span class="col-sub" id="deskMeta">no slip on the desk</span>
+      </div>
+
+      <div id="deskEmpty" class="desk-empty">
+        <p class="empty-big">THE DESK IS CLEAR.</p>
+        <p>Pick a slip off the wire, or file a new one. The desk reads, checks the morgue, drafts orders &mdash;
+          and always stops at the holding tray for your stamp.</p>
+      </div>
+
+      <article id="deskSheet" class="sheet" hidden>
+        <header class="sheet-head">
+          <div class="sheet-head-text">
+            <div class="sheet-kicker" id="deskKicker">SLIP</div>
+            <h3 id="deskTitle">—</h3>
+            <p id="deskBody" class="sheet-body"></p>
+          </div>
+          <div id="runStatusStamp" class="stamp stamp-queued" role="status">ON THE WIRE</div>
+        </header>
+
+        <div id="ribbonWrap" class="ribbon" hidden>
+          <div class="ribbon-head"><span>INK RIBBON</span><span id="ribbonLabel">0 / 8,000 tokens</span></div>
+          <div class="ribbon-track" role="img" aria-label="Ink ribbon budget used"><div id="ribbonFill" class="ribbon-fill"></div></div>
+        </div>
+
+        <div id="workBar" class="workbar" hidden>
+          <button id="workSlip" class="btn btn-ink" type="button">Put it on the desk ▸</button>
+        </div>
+
+        <div id="galley" class="galley" aria-live="polite"></div>
+
+        <div id="holdingTray" class="holding-tray" hidden aria-live="polite">
+          <div class="tray-tab">HOLDING TRAY — AWAITING STAMP</div>
+          <div class="order-slip">
+            <div class="order-slip-head">
+              <span class="order-kicker">DRAFT ORDER</span>
+              <span class="order-risk" id="holdingRisk">WRITE · NEEDS A STAMP</span>
+            </div>
+            <p class="order-preview" id="holdingPreview">—</p>
+            <div class="stamp-actions">
+              <button id="stampApprove" class="btn btn-stamp" type="button">STAMP IT ✓</button>
+              <button id="stampSpike" class="btn btn-spike" type="button">SPIKE IT ✗</button>
+            </div>
+            <p class="stamp-hint">The desk cannot write to the street without your stamp.</p>
+          </div>
+        </div>
+
+        <div id="finalEdition" class="final-edition" hidden></div>
+
+        <div class="ledger-bar">
+          <button id="auditLedger" class="btn btn-ghost" type="button">Audit the ledger</button>
+          <span id="ledgerResult" class="ledger-result" aria-live="polite">Ledger not yet audited.</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============================== THE MORGUE ============================== -->
+    <aside class="column morgue" aria-label="The morgue — evidence, tools and past editions">
+      <div class="col-head">
+        <h2>The Morgue</h2>
+        <span class="col-sub">evidence &amp; clippings</span>
+      </div>
+      <div id="morgueSources" class="morgue-sources">
+        <p class="muted">Drawers shut. Work a slip to pull clippings.</p>
+      </div>
+
+      <div class="col-head col-head-tight">
+        <h2>On the Bench</h2>
+        <span class="col-sub">tools &amp; risk</span>
+      </div>
+      <ul id="toolBench" class="tool-bench"></ul>
+
+      <div class="col-head col-head-tight">
+        <h2>Editions</h2>
+        <span class="col-sub" id="historyCount"></span>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </aside>
+  </main>
+
+  <footer class="ticker" aria-label="Ledger ticker tape">
+    <div class="ticker-label">Ticker</div>
+    <div id="ticker" class="ticker-tape">— tape empty —</div>
+  </footer>
+
+  <script src="/static/night-desk.js"></script>
+</body>
+</html>

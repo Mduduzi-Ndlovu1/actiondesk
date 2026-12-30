@@ -1,0 +1,51 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: tests + golden-set evaluation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Pytest (unit, engine, API, security, eval harness)
+        run: python -m pytest -p no:warnings
+      - name: Golden-set trajectory evaluation (house engine)
+        run: python -m actiondesk.evals --engine house --out-dir evals --report-doc docs/EVAL-REPORT.md
+      - name: Upload evaluation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: actiondesk-eval-report
+          path: |
+            evals/report.json
+            docs/EVAL-REPORT.md
+
+  e2e:
+    name: browser E2E (Playwright)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run the Night Desk E2E
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          PLAYWRIGHT_CHANNEL: ""
+        run: node e2e/night-desk-e2e.mjs
