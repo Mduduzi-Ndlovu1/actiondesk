@@ -4,6 +4,21 @@
 
 ![ActionDesk — the holding tray with a draft refund order awaiting a stamp](docs/screenshots/03-holding-tray.png)
 
+## Live demo
+
+**Live:** the current URL is published on the portfolio site ? [mduduzi-ndlovu1.github.io/#actiondesk](https://mduduzi-ndlovu1.github.io/#actiondesk) (look for **Live app ?**).
+
+The demo runs from a PC: the deterministic House-Engine server (`python -m actiondesk`, its own SQLite database) is exposed through a **Cloudflare quick tunnel** (`trycloudflare.com`) with a localhost.run SSH fallback. The launcher verifies the public `/api/health` before publishing the URL to the portfolio site (`data-live="actiondesk"` links); a per-user watchdog (`ActionDeskLiveDeskWatchdog` scheduled tasks ? 45 s loop plus a 5-minute safety net) reconnects dropped tunnels, renews them every 6 hours and republishes the new URL.
+
+```powershell
+.\scripts\live-desk.ps1 -Publish -Fresh        # start House-Engine server + tunnel + publish URL to the portfolio site
+.\scripts\install-live-desk-watchdog.ps1       # install + start the auto-repair watchdog (scheduled tasks)
+.\scripts\live-desk.ps1 -PublishOnly           # republish the recorded working URL
+.\scripts\stop-live-desk.ps1                   # stop backend + tunnel + watchdog (disables auto-restart)
+```
+
+The tunnel URL is temporary; the watchdog keeps the site's **Live app ?** link in sync. Only ActionDesk is exposed ? the House Engine makes no outbound calls and holds only the fake demo data.
+
 ## What this is
 
 ActionDesk is a complete, local-first **tool-using agent** built around a very un-chatbot idea: the
