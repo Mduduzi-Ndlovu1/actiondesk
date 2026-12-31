@@ -53,7 +53,7 @@ function Get-LiveState {
 
 function Test-SiteInSync([string]$Url) {
     if (-not $Url -or -not (Test-Path $siteIndex)) { return $false }
-    $html = Get-Content $siteIndex -Raw
+    $html = [System.IO.File]::ReadAllText($siteIndex, [System.Text.Encoding]::UTF8)
     $hrefs = [regex]::Matches($html, 'href="([^"]+)"\s[^>]*data-live="actiondesk"') | ForEach-Object { $_.Groups[1].Value }
     if ($hrefs.Count -eq 0) { return $false }
     $want = $Url.TrimEnd('/') + '/'

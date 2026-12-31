@@ -57,10 +57,14 @@ function Stop-Previous {
 function Publish-DeskUrl([string]$PublicUrl) {
     if (-not $PublicUrl) { return $false }
     if (-not (Test-Path $siteIndex)) { Write-Host "portfolio-site/index.html not found at $siteIndex" -ForegroundColor Yellow; return $false }
-    $html = Get-Content $siteIndex -Raw
+    # IMPORTANT: read/write index.html as UTF-8 via .NET. Windows PowerShell's Get-Content/Set-Content
+    # default to ANSI and double-encode every non-ASCII character (breaking em dashes, quotes, etc.).
+    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    $html = [System.IO.File]::ReadAllText($siteIndex, [System.Text.Encoding]::UTF8)
+    if ($html -match '?|??|??') { Write-Host 'index.html looks double-encoded (mojibake) - refusing to publish.' -ForegroundColor Red; return $false }
     $updated = [regex]::Replace($html, 'href="https?://[^"]+"(\s[^>]*data-live="actiondesk")', 'href="' + $PublicUrl + '/"$1')
     if ($updated -eq $html) { return $true }  # already pointing at this URL
-    Set-Content -Path $siteIndex -Value $updated -Encoding utf8 -NoNewline
+    [System.IO.File]::WriteAllText($siteIndex, $updated, $utf8NoBom)
     Push-Location $site
     try {
         $previous = $ErrorActionPreference
