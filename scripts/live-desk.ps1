@@ -61,7 +61,10 @@ function Publish-DeskUrl([string]$PublicUrl) {
     # default to ANSI and double-encode every non-ASCII character (breaking em dashes, quotes, etc.).
     $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
     $html = [System.IO.File]::ReadAllText($siteIndex, [System.Text.Encoding]::UTF8)
-    if ($html -match '?|??|??') { Write-Host 'index.html looks double-encoded (mojibake) - refusing to publish.' -ForegroundColor Red; return $false }
+    # Mojibake guard: markers built from char codes (pure-ASCII source, encoding-independent).
+    # U+00C3, U+00C2 U+00B7, U+00E2 U+20AC are the leading chars of double-encoded sequences.
+    $mojiMarkers = @([string][char]0x00C3, ([string][char]0x00C2 + [char]0x00B7), ([string][char]0x00E2 + [char]0x20AC))
+    foreach ($marker in $mojiMarkers) { if ($html.Contains($marker)) { Write-Host 'index.html looks double-encoded (mojibake) - refusing to publish.' -ForegroundColor Red; return $false } }
     $updated = [regex]::Replace($html, 'href="https?://[^"]+"(\s[^>]*data-live="actiondesk")', 'href="' + $PublicUrl + '/"$1')
     if ($updated -eq $html) { return $true }  # already pointing at this URL
     [System.IO.File]::WriteAllText($siteIndex, $updated, $utf8NoBom)

@@ -54,6 +54,9 @@ function Get-LiveState {
 function Test-SiteInSync([string]$Url) {
     if (-not $Url -or -not (Test-Path $siteIndex)) { return $false }
     $html = [System.IO.File]::ReadAllText($siteIndex, [System.Text.Encoding]::UTF8)
+    # Refuse to vouch for a double-encoded site file (pure-ASCII markers built from char codes).
+    $mojiMarkers = @([string][char]0x00C3, ([string][char]0x00C2 + [char]0x00B7), ([string][char]0x00E2 + [char]0x20AC))
+    foreach ($marker in $mojiMarkers) { if ($html.Contains($marker)) { throw 'portfolio-site/index.html looks double-encoded (mojibake) - fix the encoding first.' } }
     $hrefs = [regex]::Matches($html, 'href="([^"]+)"\s[^>]*data-live="actiondesk"') | ForEach-Object { $_.Groups[1].Value }
     if ($hrefs.Count -eq 0) { return $false }
     $want = $Url.TrimEnd('/') + '/'
