@@ -9,7 +9,8 @@ import { fileURLToPath } from "node:url";
 
 // Local Windows default points at the shared Playwright install; CI sets PLAYWRIGHT_MODULE=playwright.
 const PLAYWRIGHT_MODULE = process.env.PLAYWRIGHT_MODULE || "file:///C:/Users/mdudu/browser-agent/node_modules/playwright/index.mjs";
-const { chromium } = await import(PLAYWRIGHT_MODULE);
+const playwrightNamespace = await import(PLAYWRIGHT_MODULE);
+const chromium = playwrightNamespace.chromium ?? playwrightNamespace.default?.chromium;
 function launchOptions() {
   const options = { headless: true };
   if (process.env.PLAYWRIGHT_CHANNEL) options.channel = process.env.PLAYWRIGHT_CHANNEL;
